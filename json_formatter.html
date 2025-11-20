@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter - Онлайн форматирование и валидация JSON | REVERSITE</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Бесплатный онлайн JSON форматтер с подсветкой синтаксиса, древовидным просмотром и валидацией. Минификация, prettify, сравнение JSON документов.">
+    <meta name="keywords" content="json formatter, json validator, json beautifier, json minify, онлайн json, форматирование json, валидация json">
+    <meta name="author" content="REVERSITE">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="JSON Formatter - Онлайн форматирование JSON">
+    <meta property="og:description" content="Мощный JSON форматтер с подсветкой синтаксиса и древовидным просмотром">
+    <meta property="og:site_name" content="REVERSITE">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="JSON Formatter - Онлайн инструмент">
+    <meta name="twitter:description" content="Бесплатный JSON форматтер с валидацией">
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://reversite.net/">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>{}</text></svg>">
+    
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=105415730', 'ym');
+        ym(105415730, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/105415730" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #1a1a1a;
+        }
+
+        .header {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark .header {
+            background: rgba(15, 15, 15, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            font-size: 24px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .lang-toggle {
+            cursor: pointer;
+            font-size: 24px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        body.dark .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .theme-toggle {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark .lang-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .lang-toggle {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover, .lang-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .controls-bar {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            position: sticky;
+            top: 73px;
+            z-index: 99;
+        }
+
+        body.dark .controls-bar {
+            background: rgba(15, 15, 15, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .controls-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .panel {
+            flex: 1;
+            border: 1px solid;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            min-height: 0;
+        }
+
+        body.dark .panel {
+            background: rgba(20, 20, 20, 0.9);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid;
+        }
+
+        body.dark .tabs {
+            background: rgba(10, 10, 10, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .tabs {
+            background: rgba(240, 240, 240, 0.8);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        body.dark .tab {
+            color: #888;
+        }
+
+        body.light .tab {
+            color: #666;
+        }
+
+        body.dark .tab:hover {
+            color: #ccc;
+        }
+
+        body.light .tab:hover {
+            color: #000;
+        }
+
+        .tab.active {
+            color: #00ff88;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+        }
+
+        .tab-content {
+            flex: 1;
+            display: none;
+            padding: 1.5rem;
+            overflow: auto;
+            min-height: 0;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-area {
+            width: 100%;
+            flex: 1;
+            border: 1px solid;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        body.dark .editor-area {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .editor-area {
+            background: #ffffff;
+            color: #1a1a1a;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .editor-area:focus {
+            border-color: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+        }
+
+        .viewer {
+            flex: 1;
+            border: 1px solid;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow: auto;
+            position: relative;
+        }
+
+        body.dark .viewer {
+            background: #0a0a0a;
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .viewer {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex: 1;
+        }
+
+        .search-input {
+            flex: 1;
+            max-width: 300px;
+            padding: 0.6rem 1rem;
+            border: 1px solid;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        body.dark .search-input {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        body.light .search-input {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.2);
+            color: #1a1a1a;
+        }
+
+        .search-input:focus {
+            border-color: rgba(0, 255, 136, 0.5);
+        }
+
+        .search-stats {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            min-width: 70px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            border: none;
+            color: #000;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        body.light .btn-secondary {
+            background: rgba(0, 0, 0, 0.1);
+            color: #1a1a1a;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background: rgba(0, 255, 136, 0.3) !important;
+            color: #00ff88 !important;
+        }
+
+        .error-message {
+            border: 1px solid;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 1.5rem;
+            display: none;
+        }
+
+        body.dark .error-message {
+            background: rgba(255, 59, 48, 0.1);
+            border-color: rgba(255, 59, 48, 0.3);
+            color: #ff3b30;
+        }
+
+        body.light .error-message {
+            background: rgba(255, 59, 48, 0.05);
+            border-color: rgba(255, 59, 48, 0.2);
+            color: #d32f2f;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark .stat-item {
+            color: #888;
+        }
+
+        body.light .stat-item {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        body.dark .stat-value {
+            color: #00ff88;
+        }
+
+        body.light .stat-value {
+            color: #00aa66;
+        }
+
+        .json-line {
+            padding: 2px 0;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        body.dark .json-line:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .json-line:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        body.dark .json-line.highlighted {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        body.light .json-line.highlighted {
+            background: rgba(0, 255, 136, 0.15);
+        }
+
+        .json-toggle {
+            display: inline-block;
+            width: 20px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        body.dark .json-toggle {
+            color: #888;
+        }
+
+        body.light .json-toggle {
+            color: #666;
+        }
+
+        .json-toggle:hover {
+            color: #00ff88;
+        }
+
+        .json-icon {
+            margin-right: 6px;
+        }
+
+        .json-icon-object {
+            color: #ff9500;
+        }
+
+        .json-icon-array {
+            color: #00ccff;
+        }
+
+        .json-label {
+            font-weight: 600;
+        }
+
+        body.dark .json-label {
+            color: #9cdcfe;
+        }
+
+        body.light .json-label {
+            color: #0066cc;
+        }
+
+        .json-key {
+            font-weight: 600;
+        }
+
+        body.dark .json-key {
+            color: #9cdcfe;
+        }
+
+        body.light .json-key {
+            color: #0066cc;
+        }
+
+        .json-index {
+            font-weight: 600;
+        }
+
+        body.dark .json-index {
+            color: #ff9500;
+        }
+
+        body.light .json-index {
+            color: #ff6600;
+        }
+
+        body.dark .json-separator {
+            color: #666;
+        }
+
+        body.light .json-separator {
+            color: #999;
+        }
+
+        body.dark .json-string {
+            color: #ce9178;
+        }
+
+        body.light .json-string {
+            color: #a31515;
+        }
+
+        body.dark .json-number {
+            color: #b5cea8;
+        }
+
+        body.light .json-number {
+            color: #098658;
+        }
+
+        body.dark .json-boolean {
+            color: #569cd6;
+        }
+
+        body.light .json-boolean {
+            color: #0000ff;
+        }
+
+        body.dark .json-null {
+            color: #569cd6;
+        }
+
+        body.light .json-null {
+            color: #0000ff;
+        }
+
+        .json-size {
+            font-size: 0.75rem;
+            margin-left: 8px;
+            opacity: 0.6;
+        }
+
+        .context-menu {
+            position: fixed;
+            border: 1px solid;
+            border-radius: 8px;
+            padding: 6px 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            min-width: 220px;
+        }
+
+        body.dark .context-menu {
+            background: rgba(30, 30, 30, 0.98);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .context-menu {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .context-menu-item {
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        body.dark .context-menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .context-menu-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .context-menu-separator {
+            height: 1px;
+            margin: 6px 0;
+        }
+
+        body.dark .context-menu-separator {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .context-menu-separator {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        body.dark .notification {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            color: #00ff88;
+        }
+
+        body.light .notification {
+            background: rgba(0, 170, 102, 0.1);
+            border: 1px solid rgba(0, 170, 102, 0.3);
+            color: #00aa66;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+    </style>
+</head>
+<body class="dark">
+    <div class="header">
+        <div>
+            <h1>JSON Formatter</h1>
+            <a href="https://reversite.net/" target="_blank" style="
+                font-size: 0.7rem;
+                color: #888;
+                text-decoration: none;
+                display: block;
+                margin-top: 0.25rem;
+            ">by REVERSITE</a>
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <div class="lang-toggle" onclick="toggleLanguage()" title="Switch Language / Переключить язык">
+                <span id="langIcon">🇬🇧</span>
+            </div>
+            <div class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+                <span id="themeIcon">🌙</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <div class="controls">
+            <button class="btn" onclick="formatJSON()">⚡ Форматировать</button>
+            <button class="btn-secondary btn" onclick="fixJSON()">🔧 Исправить</button>
+            <button class="btn-secondary btn" onclick="copyToClipboard()">📋 Копировать</button>
+            <button class="btn-secondary btn" onclick="saveToFile()">💾 Сохранить</button>
+            <button class="btn-secondary btn" onclick="clearAll()">🗑️ Очистить</button>
+            <button class="btn-secondary btn" onclick="expandAll()">📂 Развернуть</button>
+            <button class="btn-secondary btn" onclick="collapseAll()">📁 Свернуть</button>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск в JSON...">
+            <button class="btn-secondary btn" onclick="performSearch()">🔍 Искать</button>
+            <button class="btn-secondary btn" onclick="searchPrev()">◄</button>
+            <button class="btn-secondary btn" onclick="searchNext()">►</button>
+            <span class="search-stats" id="searchStats"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-item">
+                <span>Символов:</span>
+                <span class="stat-value" id="charCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Строк:</span>
+                <span class="stat-value" id="lineCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Размер:</span>
+                <span class="stat-value" id="sizeCount">0 B</span>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="panel">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('input')">📝 Ввод</button>
+                <button class="tab" onclick="switchTab('viewer')">🌲 Дерево</button>
+            </div>
+
+            <div class="tab-content active" id="inputTab">
+                <textarea class="editor-area" id="jsonInput" placeholder='Вставьте JSON здесь...'></textarea>
+            </div>
+
+            <div class="tab-content" id="viewerTab">
+                <div class="viewer" id="jsonViewer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let autoFormatTimeout;
+        let parsedData = null;
+        let searchResults = [];
+        let currentSearchIndex = -1;
+        let pathMap = new Map();
+        let currentLang = 'ru';
+
+        const translations = {
+            ru: {
+                format: '⚡ Форматировать',
+                fix: '🔧 Исправить',
+                copy: '📋 Копировать',
+                save: '💾 Сохранить',
+                clear: '🗑️ Очистить',
+                expand: '📂 Развернуть',
+                collapse: '📁 Свернуть',
+                search: '🔍 Искать',
+                searchPlaceholder: '🔍 Поиск в JSON...',
+                input: '📝 Ввод',
+                tree: '🌲 Дерево',
+                chars: 'Символов:',
+                lines: 'Строк:',
+                size: 'Размер:'
+            },
+            en: {
+                format: '⚡ Format',
+                fix: '🔧 Fix',
+                copy: '📋 Copy',
+                save: '💾 Save',
+                clear: '🗑️ Clear',
+                expand: '📂 Expand',
+                collapse: '📁 Collapse',
+                search: '🔍 Search',
+                searchPlaceholder: '🔍 Search in JSON...',
+                input: '📝 Input',
+                tree: '🌲 Tree',
+                chars: 'Characters:',
+                lines: 'Lines:',
+                size: 'Size:'
+            }
+        };
+
+        function toggleLanguage() {
+            const icon = document.getElementById('langIcon');
+            currentLang = currentLang === 'ru' ? 'en' : 'ru';
+            icon.textContent = currentLang === 'ru' ? '🇬🇧' : '🇷🇺';
+            localStorage.setItem('language', currentLang);
+            updateUILanguage();
+        }
+
+        function updateUILanguage() {
+            const t = translations[currentLang];
+            
+            // Обновляем кнопки
+            const buttons = document.querySelectorAll('.controls button');
+            buttons[0].textContent = t.format;
+            buttons[1].textContent = t.fix;
+            buttons[2].textContent = t.copy;
+            buttons[3].textContent = t.save;
+            buttons[4].textContent = t.clear;
+            buttons[5].textContent = t.expand;
+            buttons[6].textContent = t.collapse;
+            
+            // Обновляем поиск
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.querySelector('.search-box button').textContent = t.search;
+            
+            // Обновляем вкладки
+            const tabs = document.querySelectorAll('.tab');
+            tabs[0].textContent = t.input;
+            tabs[1].textContent = t.tree;
+            
+            // Обновляем статистику
+            const statItems = document.querySelectorAll('.stat-item span:first-child');
+            if (statItems[0]) statItems[0].textContent = t.chars;
+            if (statItems[1]) statItems[1].textContent = t.lines;
+            if (statItems[2]) statItems[2].textContent = t.size;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            
+            if (body.classList.contains('dark')) {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            
+            if (tabName === 'input') {
+                document.getElementById('inputTab').classList.add('active');
+            } else if (tabName === 'viewer') {
+                document.getElementById('viewerTab').classList.add('active');
+            }
+        }
+
+        function formatJSON() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const errorMsg = document.getElementById('errorMessage');
+            
+            errorMsg.classList.remove('show');
+            
+            if (!input) {
+                errorMsg.textContent = 'Введите JSON для форматирования';
+                errorMsg.classList.add('show');
+                setTimeout(() => errorMsg.classList.remove('show'), 5000);
+                return;
+            }
+
+            try {
+                parsedData = JSON.parse(input);
+                
+                renderJSONViewer(parsedData, document.getElementById('jsonViewer'));
+                collapseAll();
+                
+                // Переключаемся на вкладку дерева
+                document.querySelectorAll('.tab')[1].click();
+                
+                showNotification('✓ JSON успешно отформатирован');
+            } catch (e) {
+                errorMsg.textContent = `Ошибка парсинга JSON: ${e.message}`;
+                errorMsg.classList.add('show');
+                setTimeout(() => errorMsg.classList.remove('show'), 5000);
+            }
+        }
+
+        function autoFormat() {
+            const input = document.getElementById('jsonInput').value.trim();
+            if (!input) return;
+
+            try {
+                parsedData = JSON.parse(input);
+                renderJSONViewer(parsedData, document.getElementById('jsonViewer'));
+                collapseAll();
+            } catch (e) {
+                // Игнорируем ошибки при автоформатировании
+            }
+        }
+
+
+        function renderJSONViewer(obj, container, level = 0, key = null, parentPath = 'data') {
+            if (!container) return;
+            
+            if (level === 0) {
+                pathMap.clear();
+                container.innerHTML = '';
+            }
+            
+            const createLine = () => {
+                const line = document.createElement('div');
+                line.className = 'json-line';
+                line.style.paddingLeft = `${level * 20}px`;
+                return line;
+            };
+
+            const createCollapsible = (type, keyName, size) => {
+                const line = createLine();
+                let path;
+                if (keyName) {
+                    if (keyName.startsWith('[')) {
+                        path = parentPath + keyName;
+                    } else if (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(keyName)) {
+                        path = parentPath + '.' + keyName;
+                    } else {
+                        path = parentPath + '["' + keyName + '"]';
+                    }
+                } else {
+                    path = parentPath;
+                }
+                line.dataset.path = path;
+                pathMap.set(line, { path, value: obj });
+                
+                const toggle = document.createElement('span');
+                toggle.className = 'json-toggle';
+                toggle.textContent = '▼';
+                
+                const icon = document.createElement('span');
+                icon.className = `json-icon json-icon-${type}`;
+                icon.textContent = type === 'object' ? '{...}' : '[...]';
+                
+                const label = keyName ? document.createElement('span') : null;
+                if (label) {
+                    label.className = 'json-label';
+                    label.textContent = keyName;
+                }
+                
+                const sizeSpan = document.createElement('span');
+                sizeSpan.className = 'json-size';
+                sizeSpan.textContent = `(${size})`;
+                
+                const content = document.createElement('div');
+                content.style.paddingLeft = '20px';
+                
+                line.appendChild(toggle);
+                line.appendChild(icon);
+                if (keyName) line.appendChild(label);
+                line.appendChild(sizeSpan);
+                
+                line.oncontextmenu = (e) => showContextMenu(e, path, obj);
+                
+                toggle.onclick = function(e) {
+                    e.stopPropagation();
+                    const isCollapsed = content.style.display === 'none';
+                    content.style.display = isCollapsed ? 'block' : 'none';
+                    toggle.textContent = isCollapsed ? '▼' : '▶';
+                    sizeSpan.style.display = isCollapsed ? 'none' : 'inline';
+                };
+                
+                container.appendChild(line);
+                container.appendChild(content);
+                
+                return { content, path };
+            };
+
+            const createValue = (key, value) => {
+                const line = createLine();
+                let path;
+                if (key.startsWith('[')) {
+                    path = parentPath + key;
+                } else if (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(key)) {
+                    path = parentPath + '.' + key;
+                } else {
+                    path = parentPath + '["' + key + '"]';
+                }
+                line.dataset.path = path;
+                pathMap.set(line, { path, value });
+                
+                const keySpan = document.createElement('span');
+                keySpan.className = 'json-key';
+                keySpan.textContent = key;
+                
+                const separator = document.createElement('span');
+                separator.className = 'json-separator';
+                separator.textContent = ' : ';
+                
+                const valueSpan = document.createElement('span');
+                
+                if (value === null) {
+                    valueSpan.className = 'json-null';
+                    valueSpan.textContent = 'null';
+                } else if (typeof value === 'boolean') {
+                    valueSpan.className = 'json-boolean';
+                    valueSpan.textContent = value;
+                } else if (typeof value === 'number') {
+                    valueSpan.className = 'json-number';
+                    valueSpan.textContent = value;
+                } else if (typeof value === 'string') {
+                    valueSpan.className = 'json-string';
+                    valueSpan.textContent = `"${value}"`;
+                }
+                
+                line.appendChild(keySpan);
+                line.appendChild(separator);
+                line.appendChild(valueSpan);
+                
+                line.oncontextmenu = (e) => showContextMenu(e, path, value);
+                
+                container.appendChild(line);
+            };
+
+            if (obj === null) {
+                if (key) {
+                    createValue(key, null);
+                } else {
+                    container.innerHTML = '<span class="json-null">null</span>';
+                }
+            } else if (typeof obj === 'boolean' || typeof obj === 'number' || typeof obj === 'string') {
+                if (key) {
+                    createValue(key, obj);
+                } else {
+                    const span = document.createElement('span');
+                    span.className = typeof obj === 'boolean' ? 'json-boolean' : 
+                                    typeof obj === 'number' ? 'json-number' : 'json-string';
+                    span.textContent = typeof obj === 'string' ? `"${obj}"` : obj;
+                    container.appendChild(span);
+                }
+            } else if (Array.isArray(obj)) {
+                const { content, path } = createCollapsible('array', key, obj.length);
+                obj.forEach((item, index) => {
+                    if (typeof item === 'object' && item !== null) {
+                        renderJSONViewer(item, content, level + 1, `[${index}]`, path);
+                    } else {
+                        const line = document.createElement('div');
+                        line.className = 'json-line';
+                        line.style.paddingLeft = `${(level + 1) * 20}px`;
+                        const itemPath = path + `[${index}]`;
+                        line.dataset.path = itemPath;
+                        pathMap.set(line, { path: itemPath, value: item });
+                        
+                        const indexSpan = document.createElement('span');
+                        indexSpan.className = 'json-index';
+                        indexSpan.textContent = `[${index}]`;
+                        
+                        const separator = document.createElement('span');
+                        separator.className = 'json-separator';
+                        separator.textContent = ' : ';
+                        
+                        const valueSpan = document.createElement('span');
+                        if (item === null) {
+                            valueSpan.className = 'json-null';
+                            valueSpan.textContent = 'null';
+                        } else if (typeof item === 'boolean') {
+                            valueSpan.className = 'json-boolean';
+                            valueSpan.textContent = item;
+                        } else if (typeof item === 'number') {
+                            valueSpan.className = 'json-number';
+                            valueSpan.textContent = item;
+                        } else {
+                            valueSpan.className = 'json-string';
+                            valueSpan.textContent = `"${item}"`;
+                        }
+                        
+                        line.appendChild(indexSpan);
+                        line.appendChild(separator);
+                        line.appendChild(valueSpan);
+                        
+                        line.oncontextmenu = (e) => showContextMenu(e, itemPath, item);
+                        
+                        content.appendChild(line);
+                    }
+                });
+            } else if (typeof obj === 'object') {
+                const keys = Object.keys(obj);
+                const { content, path } = createCollapsible('object', key, keys.length);
+                
+                keys.forEach(k => {
+                    if (typeof obj[k] === 'object' && obj[k] !== null) {
+                        renderJSONViewer(obj[k], content, level + 1, k, path);
+                    } else {
+                        const line = document.createElement('div');
+                        line.className = 'json-line';
+                        line.style.paddingLeft = `${(level + 1) * 20}px`;
+                        let keyPath;
+                        if (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k)) {
+                            keyPath = path + '.' + k;
+                        } else {
+                            keyPath = path + '["' + k + '"]';
+                        }
+                        line.dataset.path = keyPath;
+                        pathMap.set(line, { path: keyPath, value: obj[k] });
+                        
+                        const keySpan = document.createElement('span');
+                        keySpan.className = 'json-key';
+                        keySpan.textContent = k;
+                        
+                        const separator = document.createElement('span');
+                        separator.className = 'json-separator';
+                        separator.textContent = ' : ';
+                        
+                        const valueSpan = document.createElement('span');
+                        
+                        if (obj[k] === null) {
+                            valueSpan.className = 'json-null';
+                            valueSpan.textContent = 'null';
+                        } else if (typeof obj[k] === 'boolean') {
+                            valueSpan.className = 'json-boolean';
+                            valueSpan.textContent = obj[k];
+                        } else if (typeof obj[k] === 'number') {
+                            valueSpan.className = 'json-number';
+                            valueSpan.textContent = obj[k];
+                        } else if (typeof obj[k] === 'string') {
+                            valueSpan.className = 'json-string';
+                            valueSpan.textContent = `"${obj[k]}"`;
+                        }
+                        
+                        line.appendChild(keySpan);
+                        line.appendChild(separator);
+                        line.appendChild(valueSpan);
+                        
+                        line.oncontextmenu = (e) => showContextMenu(e, keyPath, obj[k]);
+                        
+                        content.appendChild(line);
+                    }
+                });
+            }
+        }
+
+
+        function expandAll() {
+            document.querySelectorAll('.json-toggle').forEach(toggle => {
+                if (toggle.textContent === '▶') {
+                    toggle.click();
+                }
+            });
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.json-toggle').forEach(toggle => {
+                if (toggle.textContent === '▼') {
+                    toggle.click();
+                }
+            });
+        }
+
+        function copyToClipboard() {
+            const input = document.getElementById('jsonInput').value;
+            if (!input) {
+                alert('Нет данных для копирования.');
+                return;
+            }
+            
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, 2);
+                
+                navigator.clipboard.writeText(formatted).then(() => {
+                    const btn = event.target;
+                    const originalText = btn.textContent;
+                    btn.textContent = '✓ Скопировано';
+                    btn.classList.add('btn-success');
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.classList.remove('btn-success');
+                    }, 2000);
+                });
+            } catch (e) {
+                navigator.clipboard.writeText(input).then(() => {
+                    showNotification('✓ Текст скопирован (невалидный JSON)');
+                });
+            }
+        }
+
+        function saveToFile() {
+            const input = document.getElementById('jsonInput').value;
+            if (!input) {
+                alert('Нет данных для сохранения.');
+                return;
+            }
+            
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, 2);
+                
+                // Создаём blob
+                const blob = new Blob([formatted], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                // Создаём ссылку для скачивания
+                const a = document.createElement('a');
+                a.href = url;
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+                a.download = `json_${timestamp}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showNotification('✓ Файл сохранён');
+            } catch (e) {
+                alert('Ошибка: JSON невалиден. Исправьте ошибки перед сохранением.');
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('jsonViewer').innerHTML = '';
+            parsedData = null;
+            searchResults = [];
+            currentSearchIndex = -1;
+            updateSearchStats();
+            updateStats();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', performSearch);
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            searchResults = [];
+            currentSearchIndex = -1;
+            
+            document.querySelectorAll('.json-line').forEach(line => {
+                line.classList.remove('highlighted');
+            });
+            
+            if (!query) {
+                updateSearchStats();
+                return;
+            }
+            
+            document.querySelectorAll('.json-line').forEach(line => {
+                const text = line.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    searchResults.push(line);
+                }
+            });
+            
+            if (searchResults.length > 0) {
+                currentSearchIndex = 0;
+                highlightSearchResult(0);
+            }
+            
+            updateSearchStats();
+        }
+
+        function searchNext() {
+            if (searchResults.length === 0) return;
+            currentSearchIndex = (currentSearchIndex + 1) % searchResults.length;
+            highlightSearchResult(currentSearchIndex);
+        }
+
+        function searchPrev() {
+            if (searchResults.length === 0) return;
+            currentSearchIndex = (currentSearchIndex - 1 + searchResults.length) % searchResults.length;
+            highlightSearchResult(currentSearchIndex);
+        }
+
+        function highlightSearchResult(index) {
+            searchResults.forEach((line, i) => {
+                if (i === index) {
+                    line.classList.add('highlighted');
+                    
+                    // Разворачиваем все родительские узлы
+                    let parent = line.parentElement;
+                    while (parent) {
+                        if (parent.classList && parent.classList.contains('tree-node')) {
+                            parent.style.display = 'block';
+                            
+                            // Находим toggle и разворачиваем
+                            const prevSibling = parent.previousElementSibling;
+                            if (prevSibling) {
+                                const toggle = prevSibling.querySelector('.json-toggle');
+                                if (toggle && toggle.textContent === '▶') {
+                                    toggle.textContent = '▼';
+                                    const sizeSpan = prevSibling.querySelector('.json-size');
+                                    if (sizeSpan) sizeSpan.style.display = 'none';
+                                }
+                            }
+                        }
+                        parent = parent.parentElement;
+                    }
+                    
+                    line.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    line.classList.remove('highlighted');
+                }
+            });
+            updateSearchStats();
+        }
+
+        function updateSearchStats() {
+            const stats = document.getElementById('searchStats');
+            if (searchResults.length > 0) {
+                stats.textContent = `${currentSearchIndex + 1} / ${searchResults.length}`;
+            } else {
+                stats.textContent = '';
+            }
+        }
+
+        function showContextMenu(e, path, value) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            removeContextMenu();
+            
+            const menu = document.createElement('div');
+            menu.className = 'context-menu';
+            
+            // ПРАВИЛЬНАЯ ПОЗИЦИЯ: используем pageX/pageY напрямую
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+            
+            const items = [
+                { label: '📋 Копировать значение', action: () => copyValue(value) },
+                { label: '📍 Копировать путь', action: () => copyPath(path) },
+                { label: '🔗 Путь + значение', action: () => copyPathValue(path, value) },
+                { type: 'separator' },
+                { label: '📊 Показать тип', action: () => showInfo(value, 'type') },
+                { label: '📏 Размер', action: () => showInfo(value, 'size') }
+            ];
+            
+            items.forEach(item => {
+                if (item.type === 'separator') {
+                    const sep = document.createElement('div');
+                    sep.className = 'context-menu-separator';
+                    menu.appendChild(sep);
+                } else {
+                    const menuItem = document.createElement('div');
+                    menuItem.className = 'context-menu-item';
+                    menuItem.textContent = item.label;
+                    menuItem.onclick = () => {
+                        item.action();
+                        removeContextMenu();
+                    };
+                    menu.appendChild(menuItem);
+                }
+            });
+            
+            document.body.appendChild(menu);
+            
+            // Корректировка если выходит за границы
+            const rect = menu.getBoundingClientRect();
+            if (rect.right > window.innerWidth) {
+                menu.style.left = (e.pageX - rect.width) + 'px';
+            }
+            if (rect.bottom > window.innerHeight) {
+                menu.style.top = (e.pageY - rect.height) + 'px';
+            }
+            
+            setTimeout(() => {
+                document.addEventListener('click', removeContextMenu);
+            }, 100);
+        }
+
+        function removeContextMenu() {
+            const menu = document.querySelector('.context-menu');
+            if (menu) {
+                menu.remove();
+                document.removeEventListener('click', removeContextMenu);
+            }
+        }
+
+        function copyValue(value) {
+            const text = JSON.stringify(value, null, 2);
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('✓ Значение скопировано');
+            });
+        }
+
+        function copyPath(path) {
+            navigator.clipboard.writeText(path).then(() => {
+                showNotification('✓ Путь скопирован: ' + path);
+            });
+        }
+
+        function copyPathValue(path, value) {
+            const text = `${path} = ${JSON.stringify(value, null, 2)}`;
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('✓ Путь и значение скопированы');
+            });
+        }
+
+        function showInfo(value, type) {
+            const valueType = getType(value);
+            let message = '';
+            
+            if (type === 'type') {
+                message = `Тип: ${valueType}`;
+            } else if (type === 'size') {
+                if (Array.isArray(value)) {
+                    message = `Массив: ${value.length} элементов`;
+                } else if (typeof value === 'object' && value !== null) {
+                    message = `Объект: ${Object.keys(value).length} свойств`;
+                } else if (typeof value === 'string') {
+                    message = `Строка: ${value.length} символов`;
+                } else {
+                    message = `Примитивный тип: ${valueType}`;
+                }
+            }
+            
+            alert(message);
+        }
+
+        function getType(value) {
+            if (value === null) return 'null';
+            if (Array.isArray(value)) return 'array';
+            return typeof value;
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.remove(), 2500);
+        }
+
+        function updateStats() {
+            const input = document.getElementById('jsonInput').value;
+            const chars = input.length;
+            const lines = input.split('\n').length;
+            const bytes = new Blob([input]).size;
+            
+            document.getElementById('charCount').textContent = chars.toLocaleString();
+            document.getElementById('lineCount').textContent = lines.toLocaleString();
+            
+            let sizeText = bytes + ' B';
+            if (bytes > 1024) {
+                sizeText = (bytes / 1024).toFixed(2) + ' KB';
+            }
+            if (bytes > 1024 * 1024) {
+                sizeText = (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+            document.getElementById('sizeCount').textContent = sizeText;
+        }
+
+        function fixJSON() {
+            let input = document.getElementById('jsonInput').value.trim();
+            const errorMsg = document.getElementById('errorMessage');
+            
+            errorMsg.classList.remove('show');
+            
+            if (!input) {
+                errorMsg.textContent = 'Введите JSON для исправления';
+                errorMsg.classList.add('show');
+                setTimeout(() => errorMsg.classList.remove('show'), 5000);
+                return;
+            }
+            
+            // Сохраняем оригинал
+            const original = input;
+            
+            try {
+                // Попытка 1: Парсинг как есть
+                const parsed = JSON.parse(input);
+                document.getElementById('jsonInput').value = JSON.stringify(parsed, null, 2);
+                showNotification('✓ JSON уже валидный, отформатирован');
+                formatJSON();
+                return;
+            } catch (e) {
+                // Продолжаем исправление
+            }
+            
+            // Исправление распространённых ошибок
+            input = input
+                // Удаляем комментарии
+                .replace(/\/\/.*$/gm, '')
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                // Убираем trailing запятые
+                .replace(/,(\s*[}\]])/g, '$1')
+                // Заменяем одинарные кавычки на двойные (но не внутри строк)
+                .replace(/'/g, '"')
+                // Добавляем кавычки к ключам без кавычек
+                .replace(/([{,]\s*)([a-zA-Z_$][a-zA-Z0-9_$]*)(\s*:)/g, '$1"$2"$3')
+                // Убираем множественные кавычки
+                .replace(/""+/g, '"')
+                // Убираем пробелы вокруг двоеточий и запятых
+                .replace(/"\s*:\s*/g, '": ')
+                .replace(/,\s*/g, ', ');
+            
+            try {
+                const parsed = JSON.parse(input);
+                document.getElementById('jsonInput').value = JSON.stringify(parsed, null, 2);
+                showNotification('✓ JSON исправлен и отформатирован');
+                formatJSON();
+            } catch (e) {
+                // Восстанавливаем оригинал
+                document.getElementById('jsonInput').value = original;
+                errorMsg.textContent = `Не удалось исправить: ${e.message}`;
+                errorMsg.classList.add('show');
+                setTimeout(() => errorMsg.classList.remove('show'), 5000);
+            }
+        }
+
+        document.getElementById('jsonInput').addEventListener('input', function() {
+            updateStats();
+            
+            // Автосохранение в localStorage
+            localStorage.setItem('jsonInput', this.value);
+            
+            clearTimeout(autoFormatTimeout);
+            autoFormatTimeout = setTimeout(() => {
+                autoFormat();
+            }, 500);
+        });
+
+        // Восстановление при загрузке
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedLang = localStorage.getItem('language') || 'ru';
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const langIcon = document.getElementById('langIcon');
+            
+            // Восстановление темы
+            body.classList.remove('light', 'dark');
+            body.classList.add(savedTheme);
+            themeIcon.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+            
+            // Восстановление языка
+            currentLang = savedLang;
+            langIcon.textContent = currentLang === 'ru' ? '🇬🇧' : '🇷🇺';
+            updateUILanguage();
+            
+            // Восстановление JSON
+            const saved = localStorage.getItem('jsonInput');
+            if (saved) {
+                document.getElementById('jsonInput').value = saved;
+                updateStats();
+                autoFormat();
+            }
+        });
+
+        updateStats();
+    </script>
+</body>
+</html>

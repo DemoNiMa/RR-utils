@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Live Editor - Онлайн редактор Markdown с предпросмотром | REVERSITE</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Бесплатный онлайн Markdown редактор с живым предпросмотром, автосохранением и экспортом в HTML/PDF. Поддержка GitHub Flavored Markdown, подсветка синтаксиса для 190+ языков.">
+    <meta name="keywords" content="markdown editor, онлайн редактор markdown, live preview, markdown to html, markdown to pdf, github flavored markdown, gfm, редактор разметки">
+    <meta name="author" content="REVERSITE">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Markdown Live Editor - Онлайн редактор с предпросмотром">
+    <meta property="og:description" content="Мощный Markdown редактор с живым предпросмотром, автосохранением и шарингом документов. Экспорт в HTML, PDF.">
+    <meta property="og:site_name" content="REVERSITE">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Markdown Live Editor - Онлайн редактор">
+    <meta name="twitter:description" content="Бесплатный Markdown редактор с живым предпросмотром и экспортом">
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://reversite.net/">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📝</text></svg>">
+    
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=105414326', 'ym');
+        ym(105414326, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/105414326" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.1.0/github-markdown.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="highlight-theme">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #1a1a1a;
+        }
+
+        .header {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark .header {
+            background: rgba(15, 15, 15, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle, .lang-toggle {
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .theme-toggle {
+            font-size: 24px;
+        }
+
+        body.dark .theme-toggle, body.dark .lang-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .theme-toggle, body.light .lang-toggle {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover, .lang-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .controls-bar {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            position: sticky;
+            top: 73px;
+            z-index: 99;
+        }
+
+        body.dark .controls-bar {
+            background: rgba(15, 15, 15, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .controls-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            border: none;
+            color: #000;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        body.light .btn-secondary {
+            background: rgba(0, 0, 0, 0.1);
+            color: #1a1a1a;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark .stat-item {
+            color: #888;
+        }
+
+        body.light .stat-item {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        body.dark .stat-value {
+            color: #00ff88;
+        }
+
+        body.light .stat-value {
+            color: #00aa66;
+        }
+
+        .editor-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            min-height: 0;
+        }
+
+        .editor-container.preview-only .editor-panel:first-child {
+            display: none;
+        }
+
+        .editor-container.preview-only {
+            grid-template-columns: 1fr;
+        }
+
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark .editor-panel {
+            background: rgba(20, 20, 20, 0.9);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .editor-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        body.dark .panel-header {
+            background: rgba(10, 10, 10, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .panel-header {
+            background: rgba(240, 240, 240, 0.8);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 14px;
+        }
+
+        .preview-content {
+            flex: 1;
+            overflow: auto;
+        }
+
+        body.dark .preview-content {
+            background: transparent;
+            color: #e0e0e0;
+        }
+
+        body.light .preview-content {
+            background: transparent;
+            color: #1a1a1a;
+        }
+
+        .markdown-body {
+            max-width: 100%;
+            padding: 40px;
+        }
+
+        body.dark .markdown-body {
+            background-color: #101010;
+            color: #e0e0e0;
+        }
+
+        body.light .markdown-body {
+            background-color: #ffffff;
+            color: #1a1a1a;
+        }
+
+        body.dark .markdown-body h1,
+        body.dark .markdown-body h2,
+        body.dark .markdown-body h3 {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark .markdown-body code {
+            color: #00ff88;
+        }
+
+        body.light .markdown-body code {
+            background: #f6f8fa;
+            color: #00aa66;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        body.dark .markdown-body pre {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark .markdown-body blockquote {
+            border-left-color: #00ff88;
+            color: #aaa;
+        }
+
+        body.light .markdown-body blockquote {
+            border-left-color: #00aa66;
+            color: #666;
+        }
+
+        body.dark .markdown-body .highlight pre,
+        body.dark .markdown-body pre {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        body.light .markdown-body .highlight pre,
+        body.light .markdown-body pre {
+            background: #f6f8fa;
+            border: 1px solid #d0d7de;
+        }
+
+        body.dark .markdown-body table {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .markdown-body table {
+            border-color: #d0d7de;
+        }
+
+        body.dark .markdown-body table tr {
+            background: rgba(255, 255, 255, 0.02);
+            border-top-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .markdown-body table tr {
+            background: #ffffff;
+            border-top-color: #d0d7de;
+        }
+
+        body.light .markdown-body table tr:nth-child(2n) {
+            background: #f6f8fa;
+        }
+
+        body.dark .markdown-body table th,
+        body.dark .markdown-body table td {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .markdown-body table th,
+        body.light .markdown-body table td {
+            border-color: #d0d7de;
+        }
+
+        body.dark .markdown-body hr {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .markdown-body hr {
+            background-color: #d0d7de;
+            border-color: #d0d7de;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        body.dark .notification {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            color: #00ff88;
+        }
+
+        body.light .notification {
+            background: rgba(0, 170, 102, 0.1);
+            border: 1px solid rgba(0, 170, 102, 0.3);
+            color: #00aa66;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .theme-toggle, .lang-toggle {
+                font-size: 14px;
+                padding: 6px 10px;
+            }
+            
+            .theme-toggle {
+                font-size: 20px;
+            }
+            
+            .controls-bar {
+                padding: 1rem;
+                gap: 0.75rem;
+            }
+            
+            .controls {
+                gap: 0.5rem;
+                width: 100%;
+            }
+            
+            .btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.75rem;
+                flex: 1;
+                min-width: 0;
+            }
+            
+            .stats {
+                gap: 1rem;
+                font-size: 0.75rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .panel-header {
+                padding: 0.75rem 1rem;
+            }
+            
+            .markdown-body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body class="dark">
+    <div class="header">
+        <div>
+            <h1>Markdown Live Editor</h1>
+            <a href="https://reversite.net/" target="_blank" style="
+                font-size: 0.7rem;
+                color: #888;
+                text-decoration: none;
+                display: block;
+                margin-top: 0.25rem;
+            ">by REVERSITE</a>
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <div class="lang-toggle" onclick="toggleLanguage()" title="Switch Language / Переключить язык">
+                <span id="langIcon">EN</span>
+            </div>
+            <div class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+                <span id="themeIcon">🌙</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <div class="controls">
+            <button class="btn" onclick="importMarkdown()">📂 Открыть MD</button>
+            <button class="btn" onclick="showDownloadDialog()">💾 Скачать</button>
+            <button class="btn" onclick="shareDocument()">🔗 Поделиться</button>
+            <button class="btn-secondary btn" onclick="clearEditor()">🗑️ Очистить</button>
+        </div>
+
+        <div class="controls">
+            <button class="btn-secondary btn" onclick="insertFormat('**', '**')" title="Bold (Ctrl+B)"><strong>B</strong></button>
+            <button class="btn-secondary btn" onclick="insertFormat('*', '*')" title="Italic (Ctrl+I)"><em>I</em></button>
+            <button class="btn-secondary btn" onclick="insertFormat('~~', '~~')" title="Strikethrough"><s>S</s></button>
+            <button class="btn-secondary btn" onclick="insertFormat('`', '`')" title="Code">&lt;/&gt;</button>
+            <button class="btn-secondary btn" onclick="insertHeading()" title="Heading">H</button>
+            <button class="btn-secondary btn" onclick="insertLink()" title="Link (Ctrl+K)">🔗</button>
+            <button class="btn-secondary btn" onclick="insertList('ul')" title="Unordered List">≡</button>
+            <button class="btn-secondary btn" onclick="insertList('ol')" title="Ordered List">1.</button>
+            <button class="btn-secondary btn" onclick="insertQuote()" title="Quote">""</button>
+            <button class="btn-secondary btn" onclick="insertCodeBlock()" title="Code Block">{}</button>
+            <button class="btn-secondary btn" onclick="insertImage()" title="Image">🖼️</button>
+            <button class="btn-secondary btn" onclick="togglePreview()" title="Toggle Preview">👁️</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-item">
+                <span>Слов:</span>
+                <span class="stat-value" id="wordCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Символов:</span>
+                <span class="stat-value" id="charCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Время чтения:</span>
+                <span class="stat-value" id="readTime">0 мин</span>
+            </div>
+            <div class="stat-item">
+                <span>Строк:</span>
+                <span class="stat-value" id="lineCount">0</span>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-panel">
+                <div class="panel-header">
+                    <span class="panel-title">✏️ Редактор</span>
+                </div>
+                <textarea id="markdown-editor"></textarea>
+            </div>
+
+            <div class="editor-panel">
+                <div class="panel-header">
+                    <span class="panel-title">👁️ Предпросмотр</span>
+                </div>
+                <div class="preview-content">
+                    <div id="preview" class="markdown-body"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/markdown/markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.2/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/9.3.0/mermaid.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let editor;
+        let currentLang = 'ru';
+        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:8002/api'
+            : '/mdconverter/api';
+        let currentShortId = null;
+
+        const translations = {
+            ru: {
+                open: '📂 Открыть MD',
+                download: '💾 Скачать',
+                share: '🔗 Поделиться',
+                clear: '🗑️ Очистить',
+                words: 'Слов:',
+                chars: 'Символов:',
+                reading: 'Время чтения:',
+                lines: 'Строк:',
+                editor: '✏️ Редактор',
+                preview: '👁️ Предпросмотр',
+                clearConfirm: 'Вы уверены? Все несохранённые изменения будут потеряны.',
+                clearTitle: 'Очистить редактор',
+                shareTitle: 'Поделиться документом',
+                shareSuccess: 'Ссылка скопирована в буфер обмена!',
+                shareError: 'Ошибка при создании ссылки',
+                copyLink: 'Скопировать ссылку',
+                downloadTitle: 'Выберите формат',
+                downloadMD: '📥 Markdown (.md)',
+                downloadHTML: '📄 HTML (.html)',
+                downloadPDF: '📑 PDF (.pdf)'
+            },
+            en: {
+                open: '📂 Open MD',
+                download: '💾 Download',
+                share: '🔗 Share',
+                clear: '🗑️ Clear',
+                words: 'Words:',
+                chars: 'Characters:',
+                reading: 'Reading time:',
+                lines: 'Lines:',
+                editor: '✏️ Editor',
+                preview: '👁️ Preview',
+                clearConfirm: 'Are you sure? All unsaved changes will be lost.',
+                clearTitle: 'Clear editor',
+                shareTitle: 'Share document',
+                shareSuccess: 'Link copied to clipboard!',
+                shareError: 'Error creating share link',
+                copyLink: 'Copy link',
+                downloadTitle: 'Choose format',
+                downloadMD: '📥 Markdown (.md)',
+                downloadHTML: '📄 HTML (.html)',
+                downloadPDF: '📑 PDF (.pdf)'
+            }
+        };
+
+        // Инициализация CodeMirror
+        window.addEventListener('DOMContentLoaded', () => {
+            editor = CodeMirror.fromTextArea(document.getElementById('markdown-editor'), {
+                mode: 'markdown',
+                theme: 'monokai',
+                lineNumbers: true,
+                lineWrapping: true,
+                autofocus: true,
+                extraKeys: {
+                    'Ctrl-B': () => insertFormat('**', '**'),
+                    'Ctrl-I': () => insertFormat('*', '*'),
+                    'Ctrl-K': () => insertLink(),
+                }
+            });
+
+            // Стартовый текст
+            const defaultMarkdown = `# Markdown Live Editor Pro
+
+## Возможности
+
+### Форматирование текста
+- **Жирный текст**
+- *Курсив*
+- ~~Зачёркнутый~~
+- \`Код\`
+
+### Списки
+1. Первый пункт
+2. Второй пункт
+3. Третий пункт
+
+### Ссылки и изображения
+[GitHub](https://github.com)
+
+### Код
+\`\`\`javascript
+function hello() {
+    console.log("Hello World!");
+}
+\`\`\`
+
+### Цитаты
+> Это цитата
+> Можно многострочная
+
+### Таблицы
+| Заголовок 1 | Заголовок 2 |
+|-------------|-------------|
+| Ячейка 1    | Ячейка 2    |
+| Ячейка 3    | Ячейка 4    |
+
+### Emoji
+:smile: :heart: :rocket: :fire:
+
+---
+
+**Попробуйте редактировать!** Предпросмотр обновляется автоматически.
+`;
+
+            editor.setValue(defaultMarkdown);
+            
+            // Обновление при изменении
+            editor.on('change', () => {
+                updatePreview();
+                autoSave();
+            });
+            updatePreview();
+
+            // Загрузка настроек
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedLang = localStorage.getItem('language') || 'ru';
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const langIcon = document.getElementById('langIcon');
+            const highlightTheme = document.getElementById('highlight-theme');
+            
+            body.classList.remove('light', 'dark');
+            body.classList.add(savedTheme);
+            themeIcon.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+            
+            currentLang = savedLang;
+            langIcon.textContent = currentLang === 'ru' ? 'EN' : 'RU';
+            updateUILanguage();
+
+            // Обновление темы CodeMirror и Highlight.js
+            if (savedTheme === 'light') {
+                editor.setOption('theme', 'default');
+                highlightTheme.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+            } else {
+                highlightTheme.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css';
+            }
+
+            // Поддержка вставки изображений
+            editor.on('paste', handlePaste);
+            
+            // Проверка URL на наличие shortId
+            loadFromURL();
+            
+            // Загрузка автосохранения (если нет shortId)
+            if (!new URLSearchParams(window.location.search).get('id')) {
+                setTimeout(loadAutoSave, 500);
+            }
+        });
+
+        function toggleLanguage() {
+            const icon = document.getElementById('langIcon');
+            currentLang = currentLang === 'ru' ? 'en' : 'ru';
+            icon.textContent = currentLang === 'ru' ? 'EN' : 'RU';
+            localStorage.setItem('language', currentLang);
+            updateUILanguage();
+        }
+
+        function updateUILanguage() {
+            const t = translations[currentLang];
+            
+            const buttons = document.querySelectorAll('.controls button');
+            buttons[0].textContent = t.open;
+            buttons[1].textContent = t.download;
+            buttons[2].textContent = t.share;
+            buttons[3].textContent = t.clear;
+            
+            document.querySelectorAll('.stat-item span:first-child')[0].textContent = t.words;
+            document.querySelectorAll('.stat-item span:first-child')[1].textContent = t.chars;
+            document.querySelectorAll('.stat-item span:first-child')[2].textContent = t.reading;
+            document.querySelectorAll('.stat-item span:first-child')[3].textContent = t.lines;
+            
+            document.querySelectorAll('.panel-title')[0].textContent = t.editor;
+            document.querySelectorAll('.panel-title')[1].textContent = t.preview;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const highlightTheme = document.getElementById('highlight-theme');
+            
+            if (body.classList.contains('dark')) {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+                editor.setOption('theme', 'default');
+                highlightTheme.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+            } else {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+                editor.setOption('theme', 'monokai');
+                highlightTheme.href = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css';
+            }
+            
+            // Перерендерим превью для применения новой темы
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const markdown = editor.getValue();
+            
+            // Настройка marked с highlight.js
+            marked.setOptions({
+                gfm: true,
+                breaks: true,
+                highlight: function(code, lang) {
+                    if (lang && hljs.getLanguage(lang)) {
+                        try {
+                            return hljs.highlight(code, { language: lang }).value;
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    }
+                    return hljs.highlightAuto(code).value;
+                }
+            });
+
+            // Обработка emoji
+            let processed = markdown.replace(/:([a-z_]+):/g, (match, name) => {
+                const emojiMap = {
+                    'smile': '😊',
+                    'heart': '❤️',
+                    'rocket': '🚀',
+                    'fire': '🔥',
+                    'star': '⭐',
+                    'check': '✅',
+                    'x': '❌',
+                    'warning': '⚠️',
+                    'info': 'ℹ️',
+                    'thumbsup': '👍',
+                    'thumbsdown': '👎'
+                };
+                return emojiMap[name] || match;
+            });
+
+            // Конвертация в HTML
+            let html = marked.parse(processed);
+
+            // Обработка Mermaid диаграмм
+            html = html.replace(/<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g, (match, diagram) => {
+                const id = 'mermaid-' + Math.random().toString(36).substr(2, 9);
+                setTimeout(() => {
+                    try {
+                        mermaid.render(id, diagram, (svgCode) => {
+                            const elem = document.getElementById(id + '-container');
+                            if (elem) elem.innerHTML = svgCode;
+                        });
+                    } catch (e) {
+                        console.error('Mermaid error:', e);
+                    }
+                }, 100);
+                return `<div id="${id}-container" class="mermaid-diagram"></div>`;
+            });
+
+            document.getElementById('preview').innerHTML = html;
+
+            // Обновление статистики
+            updateStats(markdown);
+
+            // Инициализация Mermaid
+            mermaid.initialize({ 
+                startOnLoad: true,
+                theme: document.body.classList.contains('dark') ? 'dark' : 'default'
+            });
+        }
+
+        function updateStats(text) {
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            const chars = text.length;
+            const lines = text.split('\n').length;
+            const readTime = Math.ceil(words / 200); // 200 слов в минуту
+
+            document.getElementById('wordCount').textContent = words;
+            document.getElementById('charCount').textContent = chars;
+            document.getElementById('readTime').textContent = readTime + (currentLang === 'ru' ? ' мин' : ' min');
+            document.getElementById('lineCount').textContent = lines;
+        }
+
+        function insertFormat(before, after) {
+            const selection = editor.getSelection();
+            const replacement = before + (selection || 'текст') + after;
+            editor.replaceSelection(replacement);
+            editor.focus();
+        }
+
+        function autoSave() {
+            const content = editor.getValue();
+            localStorage.setItem('markdown_autosave', content);
+            localStorage.setItem('markdown_autosave_time', new Date().toISOString());
+        }
+
+        function loadAutoSave() {
+            const saved = localStorage.getItem('markdown_autosave');
+            const savedTime = localStorage.getItem('markdown_autosave_time');
+            
+            if (saved && savedTime) {
+                const time = new Date(savedTime);
+                const now = new Date();
+                const diffMinutes = Math.floor((now - time) / 60000);
+                
+                const t = translations[currentLang];
+                const message = currentLang === 'ru' 
+                    ? `Найдено автосохранение (${diffMinutes} мин назад). Восстановить?`
+                    : `Autosave found (${diffMinutes} min ago). Restore?`;
+                
+                showRestoreDialog(message, saved);
+            }
+        }
+
+        function showRestoreDialog(message, content) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeIn 0.2s ease-out;
+            `;
+            
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                background: ${document.body.classList.contains('dark') ? '#1a1a1a' : '#ffffff'};
+                border: 1px solid ${document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+                border-radius: 12px;
+                padding: 2rem;
+                max-width: 400px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                animation: slideUp 0.3s ease-out;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 1rem;">💾</div>
+                    <h3 style="margin-bottom: 1rem; color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};">${currentLang === 'ru' ? 'Восстановить?' : 'Restore?'}</h3>
+                    <p style="margin-bottom: 2rem; color: ${document.body.classList.contains('dark') ? '#888' : '#666'};">${message}</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <button id="confirmRestore" style="
+                            background: linear-gradient(135deg, #00ff88, #00ccff);
+                            border: none;
+                            color: #000;
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                        ">${currentLang === 'ru' ? 'Восстановить' : 'Restore'}</button>
+                        <button id="cancelRestore" style="
+                            background: rgba(255, 255, 255, 0.1);
+                            border: none;
+                            color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                        ">${currentLang === 'ru' ? 'Начать заново' : 'Start fresh'}</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.appendChild(dialog);
+            document.body.appendChild(modal);
+            
+            document.getElementById('confirmRestore').onclick = () => {
+                editor.setValue(content);
+                showNotification('✓ ' + (currentLang === 'ru' ? 'Восстановлено' : 'Restored'));
+                modal.remove();
+            };
+            
+            document.getElementById('cancelRestore').onclick = () => {
+                localStorage.removeItem('markdown_autosave');
+                localStorage.removeItem('markdown_autosave_time');
+                modal.remove();
+            };
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            };
+        }
+
+        function shareDocument() {
+            const content = editor.getValue();
+            
+            if (!content.trim()) {
+                showNotification('❌ ' + (currentLang === 'ru' ? 'Документ пустой' : 'Document is empty'));
+                return;
+            }
+            
+            showNotification('⏳ ' + (currentLang === 'ru' ? 'Создание ссылки...' : 'Creating link...'));
+            
+            fetch(`${API_URL}/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ content })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentShortId = data.shortId;
+                    const basePath = window.location.pathname.split('?')[0];
+                    const shareUrl = `${window.location.origin}${basePath}?id=${data.shortId}`;
+                    
+                    // Показываем диалог с ссылкой
+                    showShareDialog(shareUrl);
+                    
+                    // Обновляем URL без перезагрузки
+                    window.history.pushState({}, '', `${basePath}?id=${data.shortId}`);
+                } else {
+                    showNotification('❌ ' + (currentLang === 'ru' ? 'Ошибка при создании ссылки' : 'Error creating link'));
+                }
+            })
+            .catch(error => {
+                console.error('Share error:', error);
+                showNotification('❌ ' + (currentLang === 'ru' ? 'Ошибка сервера' : 'Server error'));
+            });
+        }
+
+        function showShareDialog(url) {
+            const t = translations[currentLang];
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeIn 0.2s ease-out;
+            `;
+            
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                background: ${document.body.classList.contains('dark') ? '#1a1a1a' : '#ffffff'};
+                border: 1px solid ${document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+                border-radius: 12px;
+                padding: 2rem;
+                max-width: 500px;
+                width: 90%;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                animation: slideUp 0.3s ease-out;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 1rem;">🔗</div>
+                    <h3 style="margin-bottom: 1rem; color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};">${t.shareTitle}</h3>
+                    <div style="
+                        background: ${document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+                        padding: 1rem;
+                        border-radius: 8px;
+                        margin-bottom: 1.5rem;
+                        word-break: break-all;
+                        font-family: monospace;
+                        font-size: 0.9rem;
+                        color: ${document.body.classList.contains('dark') ? '#00ff88' : '#00aa66'};
+                    ">${url}</div>
+                    <button id="copyShareLink" style="
+                        background: linear-gradient(135deg, #00ff88, #00ccff);
+                        border: none;
+                        color: #000;
+                        padding: 0.75rem 1.5rem;
+                        border-radius: 6px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        font-size: 0.9rem;
+                        width: 100%;
+                    ">${t.copyLink}</button>
+                </div>
+            `;
+            
+            modal.appendChild(dialog);
+            document.body.appendChild(modal);
+            
+            document.getElementById('copyShareLink').onclick = () => {
+                navigator.clipboard.writeText(url).then(() => {
+                    showNotification('✓ ' + t.shareSuccess);
+                    modal.remove();
+                });
+            };
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            };
+        }
+
+        function loadFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            
+            if (id) {
+                currentShortId = id;
+                
+                fetch(`${API_URL}/load/${id}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            editor.setValue(data.content);
+                            showNotification('✓ ' + (currentLang === 'ru' ? 'Документ загружен' : 'Document loaded'));
+                        } else {
+                            showNotification('❌ ' + (currentLang === 'ru' ? 'Документ не найден' : 'Document not found'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Load error:', error);
+                        showNotification('❌ ' + (currentLang === 'ru' ? 'Ошибка загрузки' : 'Load error'));
+                    });
+            }
+        }
+
+        function showDownloadDialog() {
+            const t = translations[currentLang];
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeIn 0.2s ease-out;
+            `;
+            
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                background: ${document.body.classList.contains('dark') ? '#1a1a1a' : '#ffffff'};
+                border: 1px solid ${document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+                border-radius: 12px;
+                padding: 2rem;
+                max-width: 400px;
+                width: 90%;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                animation: slideUp 0.3s ease-out;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 1rem;">💾</div>
+                    <h3 style="margin-bottom: 1.5rem; color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};">${t.downloadTitle}</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button onclick="downloadMarkdown(); this.closest('.modal-overlay').remove();" style="
+                            background: linear-gradient(135deg, #00ff88, #00ccff);
+                            border: none;
+                            color: #000;
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                            text-align: left;
+                        ">${t.downloadMD}</button>
+                        <button onclick="exportHTML(); this.closest('.modal-overlay').remove();" style="
+                            background: rgba(255, 255, 255, 0.1);
+                            border: none;
+                            color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                            text-align: left;
+                        ">${t.downloadHTML}</button>
+                        <button onclick="exportPDF(); this.closest('.modal-overlay').remove();" style="
+                            background: rgba(255, 255, 255, 0.1);
+                            border: none;
+                            color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                            text-align: left;
+                        ">${t.downloadPDF}</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.className = 'modal-overlay';
+            modal.appendChild(dialog);
+            document.body.appendChild(modal);
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            };
+            
+            const handleEsc = (e) => {
+                if (e.key === 'Escape') {
+                    modal.remove();
+                    document.removeEventListener('keydown', handleEsc);
+                }
+            };
+            document.addEventListener('keydown', handleEsc);
+        }
+
+        function downloadMarkdown() {
+            const content = editor.getValue();
+            const blob = new Blob([content], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'document.md';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('✓ ' + (currentLang === 'ru' ? 'Markdown скачан' : 'Markdown downloaded'));
+        }
+
+        function importMarkdown() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.md';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        editor.setValue(event.target.result);
+                        showNotification('✓ ' + (currentLang === 'ru' ? 'Файл загружен' : 'File loaded'));
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            input.click();
+        }
+
+        function exportHTML() {
+            const html = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Markdown Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.1.0/github-markdown.min.css">
+    <style>
+        body { padding: 2rem; max-width: 900px; margin: 0 auto; }
+    </style>
+</head>
+<body class="markdown-body">
+${document.getElementById('preview').innerHTML}
+</body>
+</html>`;
+
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'document.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('✓ HTML экспортирован');
+        }
+
+        async function exportPDF() {
+            showNotification('📄 Генерация PDF...');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const preview = document.getElementById('preview');
+                
+                const canvas = await html2canvas(preview, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+                
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                pdf.save('document.pdf');
+                
+                showNotification('✓ PDF экспортирован');
+            } catch (e) {
+                showNotification('❌ Ошибка экспорта PDF');
+                console.error(e);
+            }
+        }
+
+
+        function clearEditor() {
+            const t = translations[currentLang];
+            
+            // Создаём модальное окно подтверждения
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeIn 0.2s ease-out;
+            `;
+            
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                background: ${document.body.classList.contains('dark') ? '#1a1a1a' : '#ffffff'};
+                border: 1px solid ${document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+                border-radius: 12px;
+                padding: 2rem;
+                max-width: 400px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                animation: slideUp 0.3s ease-out;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 1rem;">⚠️</div>
+                    <h3 style="margin-bottom: 1rem; color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};">${t.clearTitle}</h3>
+                    <p style="margin-bottom: 2rem; color: ${document.body.classList.contains('dark') ? '#888' : '#666'};">${t.clearConfirm}</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <button id="confirmClear" style="
+                            background: linear-gradient(135deg, #ff4444, #ff0000);
+                            border: none;
+                            color: #fff;
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                        ">${currentLang === 'ru' ? 'Очистить' : 'Clear'}</button>
+                        <button id="cancelClear" style="
+                            background: rgba(255, 255, 255, 0.1);
+                            border: none;
+                            color: ${document.body.classList.contains('dark') ? '#e0e0e0' : '#1a1a1a'};
+                            padding: 0.75rem 1.5rem;
+                            border-radius: 6px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            font-size: 0.9rem;
+                        ">${currentLang === 'ru' ? 'Отмена' : 'Cancel'}</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.appendChild(dialog);
+            document.body.appendChild(modal);
+            
+            // Анимации
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                @keyframes slideUp {
+                    from { transform: translateY(30px); opacity: 0; }
+                    to { transform: translateY(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Обработчики
+            document.getElementById('confirmClear').onclick = () => {
+                editor.setValue('');
+                showNotification('✓ ' + (currentLang === 'ru' ? 'Редактор очищен' : 'Editor cleared'));
+                modal.remove();
+                style.remove();
+            };
+            
+            document.getElementById('cancelClear').onclick = () => {
+                modal.remove();
+                style.remove();
+            };
+            
+            // Закрытие по клику вне диалога
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                    style.remove();
+                }
+            };
+            
+            // Закрытие по ESC
+            const handleEsc = (e) => {
+                if (e.key === 'Escape') {
+                    modal.remove();
+                    style.remove();
+                    document.removeEventListener('keydown', handleEsc);
+                }
+            };
+            document.addEventListener('keydown', handleEsc);
+        }
+
+        function insertHeading() {
+            const cursor = editor.getCursor();
+            const line = editor.getLine(cursor.line);
+            
+            if (line.startsWith('### ')) {
+                editor.replaceRange('# ', { line: cursor.line, ch: 0 }, { line: cursor.line, ch: 4 });
+            } else if (line.startsWith('## ')) {
+                editor.replaceRange('### ', { line: cursor.line, ch: 0 }, { line: cursor.line, ch: 3 });
+            } else if (line.startsWith('# ')) {
+                editor.replaceRange('## ', { line: cursor.line, ch: 0 }, { line: cursor.line, ch: 2 });
+            } else {
+                editor.replaceRange('# ', { line: cursor.line, ch: 0 }, { line: cursor.line, ch: 0 });
+            }
+            editor.focus();
+        }
+
+        function insertLink() {
+            const selection = editor.getSelection();
+            const text = selection || 'текст ссылки';
+            editor.replaceSelection(`[${text}](url)`);
+            
+            // Выделяем "url" для быстрой замены
+            const cursor = editor.getCursor();
+            editor.setSelection(
+                { line: cursor.line, ch: cursor.ch - 4 },
+                { line: cursor.line, ch: cursor.ch - 1 }
+            );
+            editor.focus();
+        }
+
+        function insertList(type) {
+            const selection = editor.getSelection();
+            const lines = selection ? selection.split('\n') : [''];
+            
+            const formatted = lines.map((line, i) => {
+                if (type === 'ul') {
+                    return '- ' + line;
+                } else {
+                    return `${i + 1}. ` + line;
+                }
+            }).join('\n');
+            
+            editor.replaceSelection(formatted);
+            editor.focus();
+        }
+
+        function insertQuote() {
+            const selection = editor.getSelection();
+            const lines = selection ? selection.split('\n') : [''];
+            const formatted = lines.map(line => '> ' + line).join('\n');
+            editor.replaceSelection(formatted);
+            editor.focus();
+        }
+
+        function insertCodeBlock() {
+            const selection = editor.getSelection();
+            const code = selection || 'код';
+            editor.replaceSelection('```\n' + code + '\n```');
+            editor.focus();
+        }
+
+        function insertImage() {
+            editor.replaceSelection('![alt текст](url)');
+            
+            // Выделяем "url" для быстрой замены
+            const cursor = editor.getCursor();
+            editor.setSelection(
+                { line: cursor.line, ch: cursor.ch - 4 },
+                { line: cursor.line, ch: cursor.ch - 1 }
+            );
+            editor.focus();
+        }
+
+        let previewFullscreen = false;
+        function togglePreview() {
+            const container = document.querySelector('.editor-container');
+            previewFullscreen = !previewFullscreen;
+            
+            if (previewFullscreen) {
+                container.classList.add('preview-only');
+            } else {
+                container.classList.remove('preview-only');
+            }
+        }
+
+        function handlePaste(cm, e) {
+            const items = e.clipboardData.items;
+            
+            for (let item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    e.preventDefault();
+                    const blob = item.getAsFile();
+                    const reader = new FileReader();
+                    
+                    reader.onload = (event) => {
+                        const dataUrl = event.target.result;
+                        editor.replaceSelection(`![Изображение](${dataUrl})`);
+                        showNotification('✓ Изображение вставлено');
+                    };
+                    
+                    reader.readAsDataURL(blob);
+                    break;
+                }
+            }
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.remove(), 2500);
+        }
+    </script>
+</body>
+</html>

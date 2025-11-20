@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diff Viewer Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #1a1a1a;
+        }
+
+        .header {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark .header {
+            background: rgba(15, 15, 15, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle, .lang-toggle {
+            cursor: pointer;
+            font-size: 24px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        body.dark .theme-toggle, body.dark .lang-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .theme-toggle, body.light .lang-toggle {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover, .lang-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .controls-bar {
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            position: sticky;
+            top: 73px;
+            z-index: 99;
+        }
+
+        body.dark .controls-bar {
+            background: rgba(15, 15, 15, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .controls-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            border: none;
+            color: #000;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        body.light .btn-secondary {
+            background: rgba(0, 0, 0, 0.1);
+            color: #1a1a1a;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        body.light .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark .stat-item {
+            color: #888;
+        }
+
+        body.light .stat-item {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        body.dark .stat-value {
+            color: #00ff88;
+        }
+
+        body.light .stat-value {
+            color: #00aa66;
+        }
+
+        .stat-added {
+            color: #4caf50 !important;
+        }
+
+        .stat-removed {
+            color: #f44336 !important;
+        }
+
+        .stat-modified {
+            color: #ff9800 !important;
+        }
+
+        .panel {
+            flex: 1;
+            border: 1px solid;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            min-height: 0;
+        }
+
+        body.dark .panel {
+            background: rgba(20, 20, 20, 0.9);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid;
+        }
+
+        body.dark .tabs {
+            background: rgba(10, 10, 10, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .tabs {
+            background: rgba(240, 240, 240, 0.8);
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        body.dark .tab {
+            color: #888;
+        }
+
+        body.light .tab {
+            color: #666;
+        }
+
+        body.dark .tab:hover {
+            color: #ccc;
+        }
+
+        body.light .tab:hover {
+            color: #000;
+        }
+
+        .tab.active {
+            color: #00ff88;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+        }
+
+        .tab-content {
+            flex: 1;
+            display: none;
+            padding: 1.5rem;
+            overflow: auto;
+            min-height: 0;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-container {
+            display: flex;
+            gap: 1rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .editor-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .editor-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            opacity: 0.7;
+        }
+
+        .editor-area {
+            flex: 1;
+            border: 1px solid;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            transition: border 0.3s ease;
+            line-height: 1.6;
+        }
+
+        body.dark .editor-area {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .editor-area {
+            background: #ffffff;
+            color: #1a1a1a;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .editor-area:focus {
+            border-color: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+        }
+
+        .diff-view {
+            flex: 1;
+            border: 1px solid;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow: auto;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        body.dark .diff-view {
+            background: #0a0a0a;
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.light .diff-view {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .diff-line {
+            display: flex;
+            padding: 2px 0;
+            border-left: 3px solid transparent;
+        }
+
+        .diff-line-number {
+            min-width: 40px;
+            text-align: right;
+            padding-right: 1rem;
+            opacity: 0.5;
+            user-select: none;
+        }
+
+        .diff-line-content {
+            flex: 1;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .diff-line.added {
+            border-left-color: #4caf50;
+        }
+
+        body.dark .diff-line.added {
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        body.light .diff-line.added {
+            background: rgba(76, 175, 80, 0.08);
+        }
+
+        .diff-line.removed {
+            border-left-color: #f44336;
+        }
+
+        body.dark .diff-line.removed {
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        body.light .diff-line.removed {
+            background: rgba(244, 67, 54, 0.08);
+        }
+
+        .diff-line.modified {
+            border-left-color: #ff9800;
+        }
+
+        body.dark .diff-line.modified {
+            background: rgba(255, 152, 0, 0.1);
+        }
+
+        body.light .diff-line.modified {
+            background: rgba(255, 152, 0, 0.08);
+        }
+
+        .diff-line.empty {
+            opacity: 0.3;
+            background: transparent !important;
+            border-left-color: transparent !important;
+        }
+
+        .diff-char-added {
+            background: rgba(76, 175, 80, 0.4);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .diff-char-removed {
+            background: rgba(244, 67, 54, 0.4);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .side-by-side {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        body.dark .notification {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            color: #00ff88;
+        }
+
+        body.light .notification {
+            background: rgba(0, 170, 102, 0.1);
+            border: 1px solid rgba(0, 170, 102, 0.3);
+            color: #00aa66;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .options-panel {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .option-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .option-label {
+            font-size: 0.85rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .legend {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        body.dark .legend {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        body.light .legend {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border-left: 3px solid;
+        }
+
+        .legend-color.added {
+            border-left-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .legend-color.removed {
+            border-left-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        .legend-color.modified {
+            border-left-color: #ff9800;
+            background: rgba(255, 152, 0, 0.1);
+        }
+
+        .search-stats {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            min-width: 70px;
+        }
+
+        .change-highlight {
+            outline: 3px solid #00ff88;
+            outline-offset: 2px;
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { outline-color: #00ff88; }
+            50% { outline-color: #00ccff; }
+        }
+    </style>
+</head>
+<body class="dark">
+    <div class="header">
+        <h1>Diff Viewer Pro</h1>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <div class="lang-toggle" onclick="toggleLanguage()" title="Switch Language / Переключить язык">
+                <span id="langIcon">🇬🇧</span>
+            </div>
+            <div class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+                <span id="themeIcon">🌙</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <div class="controls">
+            <button class="btn" onclick="compareDiff()">⚡ Сравнить</button>
+            <button class="btn-secondary btn" onclick="swapTexts()">🔄 Поменять местами</button>
+            <button class="btn-secondary btn" onclick="copyDiff()">📋 Копировать</button>
+            <button class="btn-secondary btn" onclick="clearAll()">🗑️ Очистить</button>
+        </div>
+
+        <div class="controls">
+            <button class="btn-secondary btn" onclick="prevChange()">◄ Пред</button>
+            <button class="btn-secondary btn" onclick="nextChange()">След ►</button>
+
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-item">
+                <span>Добавлено:</span>
+                <span class="stat-value stat-added" id="addedCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Удалено:</span>
+                <span class="stat-value stat-removed" id="removedCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Изменено:</span>
+                <span class="stat-value stat-modified" id="modifiedCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Без изменений:</span>
+                <span class="stat-value" id="unchangedCount">0</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('input')">✏️ Ввод</button>
+                <button class="tab" onclick="switchTab('diff')">🔍 Сравнение</button>
+            </div>
+
+            <div class="tab-content active" id="inputTab">
+                <div class="editor-container">
+                    <div class="editor-panel">
+                        <div class="editor-label">Оригинальный текст</div>
+                        <textarea class="editor-area" id="text1" placeholder="Вставьте оригинальный текст или JSON..."></textarea>
+                    </div>
+                    <div class="editor-panel">
+                        <div class="editor-label">Изменённый текст</div>
+                        <textarea class="editor-area" id="text2" placeholder="Вставьте изменённый текст или JSON..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="diffTab">
+                <div class="options-panel">
+                    <div class="option-group">
+                        <input type="checkbox" id="ignoreWhitespace" class="checkbox" onchange="autoCompare()">
+                        <label for="ignoreWhitespace" class="option-label">Игнорировать пробелы</label>
+                    </div>
+                    <div class="option-group">
+                        <input type="checkbox" id="ignoreCase" class="checkbox" onchange="autoCompare()">
+                        <label for="ignoreCase" class="option-label">Игнорировать регистр</label>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color added"></div>
+                        <span>Добавлено</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color removed"></div>
+                        <span>Удалено</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color modified"></div>
+                        <span>Изменено</span>
+                    </div>
+                </div>
+
+                <div class="diff-view" id="diffView"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'ru';
+        let diffResult = null;
+        let currentChangeIndex = -1;
+        let changePositions = [];
+
+        const translations = {
+            ru: {
+                compare: '⚡ Сравнить',
+                swap: '🔄 Поменять местами',
+                copy: '📋 Копировать',
+                clear: '🗑️ Очистить',
+                prev: '◄ Пред',
+                next: 'След ►',
+                input: '✏️ Ввод',
+                diff: '🔍 Сравнение',
+                added: 'Добавлено:',
+                removed: 'Удалено:',
+                modified: 'Изменено:',
+                unchanged: 'Без изменений:',
+                original: 'Оригинальный текст',
+                modified_text: 'Изменённый текст',
+                ignoreWhitespace: 'Игнорировать пробелы',
+                ignoreCase: 'Игнорировать регистр'
+            },
+            en: {
+                compare: '⚡ Compare',
+                swap: '🔄 Swap',
+                copy: '📋 Copy',
+                clear: '🗑️ Clear',
+                prev: '◄ Prev',
+                next: 'Next ►',
+                input: '✏️ Input',
+                diff: '🔍 Diff',
+                added: 'Added:',
+                removed: 'Removed:',
+                modified: 'Modified:',
+                unchanged: 'Unchanged:',
+                original: 'Original text',
+                modified_text: 'Modified text',
+                ignoreWhitespace: 'Ignore whitespace',
+                ignoreCase: 'Ignore case'
+            }
+        };
+
+        function toggleLanguage() {
+            const icon = document.getElementById('langIcon');
+            currentLang = currentLang === 'ru' ? 'en' : 'ru';
+            icon.textContent = currentLang === 'ru' ? '🇬🇧' : '🇷🇺';
+            localStorage.setItem('language', currentLang);
+            updateUILanguage();
+        }
+
+        function updateUILanguage() {
+            const t = translations[currentLang];
+            
+            const buttons = document.querySelectorAll('.controls button');
+            buttons[0].textContent = t.compare;
+            buttons[1].textContent = t.swap;
+            buttons[2].textContent = t.copy;
+            buttons[3].textContent = t.clear;
+            buttons[4].textContent = t.prev;
+            buttons[5].textContent = t.next;
+            
+            const tabs = document.querySelectorAll('.tab');
+            tabs[0].textContent = t.input;
+            tabs[1].textContent = t.diff;
+            
+            document.querySelectorAll('.stat-item span:first-child')[0].textContent = t.added;
+            document.querySelectorAll('.stat-item span:first-child')[1].textContent = t.removed;
+            document.querySelectorAll('.stat-item span:first-child')[2].textContent = t.modified;
+            document.querySelectorAll('.stat-item span:first-child')[3].textContent = t.unchanged;
+            
+            document.querySelectorAll('.editor-label')[0].textContent = t.original;
+            document.querySelectorAll('.editor-label')[1].textContent = t.modified_text;
+            
+            document.querySelector('label[for="ignoreWhitespace"]').textContent = t.ignoreWhitespace;
+            document.querySelector('label[for="ignoreCase"]').textContent = t.ignoreCase;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            
+            if (body.classList.contains('dark')) {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            
+            if (tabName === 'input') {
+                document.getElementById('inputTab').classList.add('active');
+            } else if (tabName === 'diff') {
+                document.getElementById('diffTab').classList.add('active');
+            }
+        }
+
+        function compareDiff() {
+            const text1 = document.getElementById('text1').value;
+            const text2 = document.getElementById('text2').value;
+            
+            if (!text1 && !text2) {
+                alert('Введите текст для сравнения');
+                return;
+            }
+            
+            diffResult = calculateDiff(text1, text2);
+            updateDiffView();
+            
+            document.querySelectorAll('.tab')[1].click();
+            showNotification('✓ Сравнение выполнено');
+        }
+
+        function autoCompare() {
+            const text1 = document.getElementById('text1').value;
+            const text2 = document.getElementById('text2').value;
+            
+            if (text1 || text2) {
+                diffResult = calculateDiff(text1, text2);
+                updateDiffView();
+                
+                // Автоматически переключаемся на вкладку сравнения
+                document.querySelectorAll('.tab')[1].click();
+            }
+        }
+
+        function calculateDiff(text1, text2) {
+            const lines1 = text1.split('\n');
+            const lines2 = text2.split('\n');
+            
+            const ignoreWhitespace = document.getElementById('ignoreWhitespace')?.checked || false;
+            const ignoreCase = document.getElementById('ignoreCase')?.checked || false;
+            
+            const normalize = (str) => {
+                if (ignoreWhitespace) str = str.trim();
+                if (ignoreCase) str = str.toLowerCase();
+                return str;
+            };
+            
+            const diff = [];
+            let i = 0, j = 0;
+            
+            while (i < lines1.length || j < lines2.length) {
+                if (i >= lines1.length) {
+                    diff.push({ type: 'added', line: lines2[j], lineNum: j + 1 });
+                    j++;
+                } else if (j >= lines2.length) {
+                    diff.push({ type: 'removed', line: lines1[i], lineNum: i + 1 });
+                    i++;
+                } else if (normalize(lines1[i]) === normalize(lines2[j])) {
+                    diff.push({ type: 'unchanged', line: lines1[i], lineNum: i + 1 });
+                    i++;
+                    j++;
+                } else {
+                    // Проверяем следующие строки для лучшего матчинга
+                    let foundMatch = false;
+                    for (let k = 1; k <= 3; k++) {
+                        if (i + k < lines1.length && normalize(lines1[i + k]) === normalize(lines2[j])) {
+                            for (let l = 0; l < k; l++) {
+                                diff.push({ type: 'removed', line: lines1[i], lineNum: i + 1 });
+                                i++;
+                            }
+                            foundMatch = true;
+                            break;
+                        }
+                        if (j + k < lines2.length && normalize(lines1[i]) === normalize(lines2[j + k])) {
+                            for (let l = 0; l < k; l++) {
+                                diff.push({ type: 'added', line: lines2[j], lineNum: j + 1 });
+                                j++;
+                            }
+                            foundMatch = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!foundMatch) {
+                        if (lines1[i] !== lines2[j]) {
+                            diff.push({ type: 'modified', oldLine: lines1[i], newLine: lines2[j], lineNum: i + 1 });
+                            i++;
+                            j++;
+                        }
+                    }
+                }
+            }
+            
+            return diff;
+        }
+
+        function updateDiffView() {
+            if (!diffResult) return;
+            
+            const diffView = document.getElementById('diffView');
+            renderSideBySideDiff(diffView);
+            updateStats();
+            collectChangePositions();
+        }
+
+        function collectChangePositions() {
+            changePositions = [];
+            const lines = document.querySelectorAll('.diff-line');
+            
+            lines.forEach((line, index) => {
+                if (line.classList.contains('added') || 
+                    line.classList.contains('removed') || 
+                    line.classList.contains('modified')) {
+                    changePositions.push(line);
+                }
+            });
+            
+            currentChangeIndex = -1;
+            updateChangeStats();
+        }
+
+        function updateChangeStats() {
+            const stats = document.getElementById('changeStats');
+            if (changePositions.length > 0 && currentChangeIndex >= 0) {
+                stats.textContent = `${currentChangeIndex + 1} / ${changePositions.length}`;
+            } else if (changePositions.length > 0) {
+                stats.textContent = `${changePositions.length} изменений`;
+            } else {
+                stats.textContent = '';
+            }
+        }
+
+        function prevChange() {
+            if (changePositions.length === 0) return;
+            
+            currentChangeIndex = (currentChangeIndex - 1 + changePositions.length) % changePositions.length;
+            highlightChange(currentChangeIndex);
+        }
+
+        function nextChange() {
+            if (changePositions.length === 0) return;
+            
+            currentChangeIndex = (currentChangeIndex + 1) % changePositions.length;
+            highlightChange(currentChangeIndex);
+        }
+
+        function highlightChange(index) {
+            // Убираем предыдущую подсветку
+            changePositions.forEach(line => {
+                line.classList.remove('change-highlight');
+            });
+            
+            // Добавляем подсветку текущему
+            const targetLine = changePositions[index];
+            targetLine.classList.add('change-highlight');
+            targetLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            updateChangeStats();
+        }
+
+
+        function renderSideBySideDiff(container) {
+            container.innerHTML = '';
+            container.classList.add('side-by-side');
+            
+            const leftPanel = document.createElement('div');
+            const rightPanel = document.createElement('div');
+            
+            let leftLineNum = 1;
+            let rightLineNum = 1;
+            
+            diffResult.forEach(item => {
+                if (item.type === 'unchanged') {
+                    // Обе панели - одинаковые строки
+                    const leftLine = createDiffLine(leftLineNum, item.line, '');
+                    const rightLine = createDiffLine(rightLineNum, item.line, '');
+                    
+                    leftPanel.appendChild(leftLine);
+                    rightPanel.appendChild(rightLine);
+                    
+                    leftLineNum++;
+                    rightLineNum++;
+                } else if (item.type === 'removed') {
+                    // Только слева - удалённая строка
+                    const leftLine = createDiffLine(leftLineNum, item.line, 'removed');
+                    const rightLine = createDiffLine('', '', 'empty');
+                    
+                    leftPanel.appendChild(leftLine);
+                    rightPanel.appendChild(rightLine);
+                    
+                    leftLineNum++;
+                } else if (item.type === 'added') {
+                    // Только справа - добавленная строка
+                    const leftLine = createDiffLine('', '', 'empty');
+                    const rightLine = createDiffLine(rightLineNum, item.line, 'added');
+                    
+                    leftPanel.appendChild(leftLine);
+                    rightPanel.appendChild(rightLine);
+                    
+                    rightLineNum++;
+                } else if (item.type === 'modified') {
+                    // Обе панели - изменённые строки с подсветкой отличий
+                    const leftLine = createDiffLine(leftLineNum, item.oldLine, 'modified', item.oldLine, item.newLine, 'old');
+                    const rightLine = createDiffLine(rightLineNum, item.newLine, 'modified', item.oldLine, item.newLine, 'new');
+                    
+                    leftPanel.appendChild(leftLine);
+                    rightPanel.appendChild(rightLine);
+                    
+                    leftLineNum++;
+                    rightLineNum++;
+                }
+            });
+            
+            container.appendChild(leftPanel);
+            container.appendChild(rightPanel);
+        }
+
+        function createDiffLine(lineNum, content, type, oldLine = null, newLine = null, side = null) {
+            const line = document.createElement('div');
+            line.className = `diff-line ${type}`;
+            
+            const lineNumber = document.createElement('span');
+            lineNumber.className = 'diff-line-number';
+            lineNumber.textContent = lineNum || '';
+            
+            const lineContent = document.createElement('span');
+            lineContent.className = 'diff-line-content';
+            
+            if (type === 'modified' && oldLine && newLine) {
+                // Посимвольная подсветка для изменённых строк
+                lineContent.innerHTML = highlightWordDifferences(oldLine, newLine, side);
+            } else {
+                lineContent.textContent = content;
+            }
+            
+            line.appendChild(lineNumber);
+            line.appendChild(lineContent);
+            
+            return line;
+        }
+
+        function highlightWordDifferences(oldLine, newLine, side) {
+            const text = side === 'old' ? oldLine : newLine;
+            const otherText = side === 'old' ? newLine : oldLine;
+            
+            // Разбиваем на слова
+            const words1 = oldLine.split(/(\s+)/);
+            const words2 = newLine.split(/(\s+)/);
+            
+            let result = '';
+            const maxLen = Math.max(words1.length, words2.length);
+            
+            for (let i = 0; i < maxLen; i++) {
+                const word1 = words1[i] || '';
+                const word2 = words2[i] || '';
+                
+                if (word1 === word2) {
+                    result += word1;
+                } else {
+                    if (side === 'old' && word1) {
+                        // Подсвечиваем удалённые/изменённые части
+                        result += `<span class="diff-char-removed">${word1}</span>`;
+                    } else if (side === 'new' && word2) {
+                        // Подсвечиваем добавленные/изменённые части
+                        result += `<span class="diff-char-added">${word2}</span>`;
+                    }
+                }
+            }
+            
+            return result || text;
+        }
+
+
+        function updateStats() {
+            const added = diffResult.filter(d => d.type === 'added').length;
+            const removed = diffResult.filter(d => d.type === 'removed').length;
+            const modified = diffResult.filter(d => d.type === 'modified').length;
+            const unchanged = diffResult.filter(d => d.type === 'unchanged').length;
+            
+            document.getElementById('addedCount').textContent = added;
+            document.getElementById('removedCount').textContent = removed;
+            document.getElementById('modifiedCount').textContent = modified;
+            document.getElementById('unchangedCount').textContent = unchanged;
+        }
+
+        function swapTexts() {
+            const text1 = document.getElementById('text1');
+            const text2 = document.getElementById('text2');
+            
+            const temp = text1.value;
+            text1.value = text2.value;
+            text2.value = temp;
+            
+            showNotification('✓ Тексты поменяны местами');
+        }
+
+        function copyDiff() {
+            if (!diffResult) {
+                alert('Сначала выполните сравнение');
+                return;
+            }
+            
+            let text = '';
+            diffResult.forEach(item => {
+                if (item.type === 'added') {
+                    text += '+ ' + item.line + '\n';
+                } else if (item.type === 'removed') {
+                    text += '- ' + item.line + '\n';
+                } else if (item.type === 'modified') {
+                    text += '- ' + item.oldLine + '\n';
+                    text += '+ ' + item.newLine + '\n';
+                } else {
+                    text += '  ' + item.line + '\n';
+                }
+            });
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('✓ Diff скопирован в буфер обмена');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('text1').value = '';
+            document.getElementById('text2').value = '';
+            document.getElementById('diffView').innerHTML = '';
+            diffResult = null;
+            changePositions = [];
+            currentChangeIndex = -1;
+            
+            document.getElementById('addedCount').textContent = '0';
+            document.getElementById('removedCount').textContent = '0';
+            document.getElementById('modifiedCount').textContent = '0';
+            document.getElementById('unchangedCount').textContent = '0';
+            document.getElementById('changeStats').textContent = '';
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.remove(), 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedLang = localStorage.getItem('language') || 'ru';
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const langIcon = document.getElementById('langIcon');
+            
+            body.classList.remove('light', 'dark');
+            body.classList.add(savedTheme);
+            themeIcon.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+            
+            currentLang = savedLang;
+            langIcon.textContent = currentLang === 'ru' ? '🇬🇧' : '🇷🇺';
+            updateUILanguage();
+        });
+    </script>
+</body>
+</html>
